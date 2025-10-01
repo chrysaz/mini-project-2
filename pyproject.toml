@@ -1,0 +1,26 @@
+[project]
+name = "mini-project-2"
+version = "0.1.0"
+description = ""
+authors = [
+    {name = "chrysaz",email = "chryssazisarou@gmail.com"}
+]
+readme = "README.md"
+requires-python = ">=3.13, <4.0"
+dependencies = [
+    "langchain (>=0.3.27,<0.4.0)",
+    "langgraph (>=0.6.7,<0.7.0)",
+    "pydantic (>=2.11.9,<3.0.0)",
+    "requests (>=2.32.5,<3.0.0)",
+    "wikipedia (>=1.4.0,<2.0.0)",
+    "langchain-openai (>=0.3.33,<0.4.0)",
+    "dotenv (>=0.9.9,<0.10.0)",
+    "streamlit (>=1.50.0,<2.0.0)"
+]
+
+[tool.poetry]
+packages = [{include = "mini_project_2", from = "src"}]
+
+[build-system]
+requires = ["poetry-core>=2.0.0,<3.0.0"]
+build-backend = "poetry.core.masonry.api"
