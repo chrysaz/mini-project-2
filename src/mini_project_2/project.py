@@ -156,7 +156,6 @@ class TravelAgent:
         """
         response = self.llm.invoke(prompt)
         raw = response.content.strip()
-        logging.info(f"LLM response for categories: {raw}")
         try:
             categories = eval(raw)
             if not isinstance(categories, list):
