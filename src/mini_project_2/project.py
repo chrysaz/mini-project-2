@@ -16,15 +16,15 @@ logging.basicConfig(filename="logs/app.log", filemode="a", level=logging.INFO, f
 load_dotenv()
 logging.info("Environment variables loaded successfully.")
 
-# Graph State Model
+# Graph State 
 class GraphState(BaseModel):
     city: Optional[str] = None
     days: Optional[int] = None
     interests: List[str] = []
-    weather: Optional[Dict] = None          # from weather API
-    categories: List[str] = []              # from LLM
-    activities: Dict[str, List[str]] = {}   # from Wikipedia
-    itinerary: Optional[str] = None         # final output
+    weather: Optional[Dict] = None          
+    categories: List[str] = []              
+    activities: Dict[str, List[str]] = {}   
+    itinerary: Optional[str] = None         
 
 
 # Tools
@@ -124,7 +124,6 @@ class TravelAgent:
     """
 
     def __init__(self):
-        logging.info("Initializing TravelAgent...")
         self.llm = ChatOpenAI(
             model=os.getenv("OPENAI_MODEL_NAME"),
             api_key=os.getenv("OPENAI_API_KEY"),
@@ -134,20 +133,18 @@ class TravelAgent:
         self.graph = self._build_graph()
         logging.info("TravelAgent initialized successfully.")
 
-    # Nodes
+
     def entry_node(self, state: GraphState) -> GraphState:
         logging.info(f"Entry node: city={state.city}, days={state.days}, interests={state.interests}")
         return state
 
     def weather_node(self, state: GraphState) -> GraphState:
-        logging.info("Entering weather node...")
         forecast = get_weather_forecast.run({"city": state.city, "days": state.days})
         logging.info(f"Weather data fetched for {state.city}.")
         state.weather = forecast
         return state
 
     def category_selector_node(self, state: GraphState) -> GraphState:
-        logging.info("Entering category selector node...")
         interests = ", ".join(state.interests)
         prompt = f"""
         You are a travel assistant.
@@ -172,18 +169,15 @@ class TravelAgent:
         return state
 
     def poi_node(self, state: GraphState) -> GraphState:
-        logging.info("Entering POI node...")
         activities = {}
         for cat in state.categories:
             logging.info(f"Fetching POIs for category: {cat}")
             pois = find_points_of_interest.run({"city": state.city, "category": cat})
             activities[cat] = pois
         state.activities = activities
-        logging.info("POI fetching complete.")
         return state
 
     def plan_node(self, state: GraphState) -> GraphState:
-        logging.info("Entering plan node...")
         forecast_summary = "\n".join([
             f"{f['date']}: {f['weather']} ({f['description']})"
             for f in state.weather.get("forecasts", [])
@@ -219,7 +213,6 @@ class TravelAgent:
 
     # Build Graph
     def _build_graph(self):
-        logging.info("Building graph...")
         graph = StateGraph(GraphState)
         graph.add_node("entry", self.entry_node)
         graph.add_node("get_weather", self.weather_node)
@@ -241,7 +234,6 @@ class TravelAgent:
         logging.info(f"Running TravelAgent for city={city}, days={days}, interests={interests}")
         initial_state = GraphState(city=city, days=days, interests=interests)
         result = self.graph.invoke(initial_state)
-        logging.info("TravelAgent run completed.")
         return result["itinerary"]
 
 # Streamlit UI
@@ -255,7 +247,6 @@ Describe your desired trip, and let the Travel Planner plan your itinerary for y
 user_text = st.text_area("Your trip description:", height=100)
 
 if st.button("Generate Itinerary"):
-    logging.info("User clicked 'Generate Itinerary'.")
     agent = TravelAgent()
 
     if user_text.strip():
